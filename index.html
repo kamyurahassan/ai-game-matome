@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIゲームまとめ</title>
+<meta name="claude:search" content="AIを使って作られたブラウザゲームを日本語で紹介するまとめサイトの試作。ジャンルやAIの使い方で作品を絞り込み、紹介文を読んで遊べるリンクに飛べる。赤い表紙に携帯ゲーム機のイラストがある、ゲームカタログ風のページ。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+1p:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8f0,#1c1311);--ink:light-dark(#1d1410,#fbefe6);
+--hero:light-dark(#ff5a36,#b8321a);--card:light-dark(#ffffff,#2a1d1a);
+--line:light-dark(#f0dccd,#43302b);--sub:light-dark(#6b5348,#c8b0a4);
+--sun:#ffd23f;--dk:#1d1410}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "M PLUS 1p","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+a{color:inherit}
+.w{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+nav{background:var(--dk);color:#fff}
+nav .w{display:flex;align-items:center;gap:20px;min-height:60px;flex-wrap:wrap}
+nav b{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:20px;margin-right:auto}
+nav b span{color:var(--sun)}
+nav a{text-decoration:none;font-size:15px;opacity:.9;padding:10px 0}
+nav a:hover{opacity:1;text-decoration:underline}
+.hero{background:var(--hero);color:#fff}
+.hero .w{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:clamp(32px,5vw,64px)}
+h1{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:clamp(32px,5vw,52px);line-height:1.15;margin:0 0 16px}
+.hero p{font-size:17px;max-width:34em;margin:0 0 24px}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stats div{font-size:14px}
+.stats strong{display:block;font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:36px;line-height:1.1;color:var(--sun)}
+.hero svg{width:100%;height:auto;max-height:380px}
+.tools{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tools .w{padding-block:14px;display:grid;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>span{font-size:13px;color:var(--sub);width:5.5em}
+input[type=search]{font:inherit;font-size:16px;padding:10px 14px;border:2px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);width:min(100%,420px);min-height:44px}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.chip{font:inherit;font-size:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding-block:28px 56px}
+.count{color:var(--sub);font-size:14px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:20px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.th{height:120px;position:relative;display:flex;align-items:flex-end;padding:12px 14px}
+.th svg{position:absolute;inset:0;width:100%;height:100%}
+.th em{position:relative;font-style:normal;font-size:13px;font-weight:700;background:rgba(255,255,255,.92);color:var(--dk);border-radius:6px;padding:2px 8px}
+.bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.bd h3{margin:0;font-size:18px;line-height:1.35}
+.bd .ja{font-size:14px;color:var(--sub);margin:-4px 0 0}
+.bd p{margin:0;font-size:15px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.tags span{font-size:13px;border-radius:6px;padding:2px 8px;background:light-dark(#fff0e6,#3a2823);color:light-dark(#8a3a1f,#ffb79f)}
+.tags span.ai{background:light-dark(#fff6cc,#3a3220);color:light-dark(#6b5200,#ffe27a)}
+.play{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;background:var(--hero);color:#fff;text-decoration:none;font-weight:700;margin-top:8px}
+.play:hover{filter:brightness(1.08)}
+.empty{padding:40px;text-align:center;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin-top:20px}
+.band2{background:var(--dk);color:#fff}
+.band2 .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:32px;padding-block:48px}
+.band2 h2{font-family:"Dela Gothic One",sans-serif;font-weight:400;font-size:26px;margin:0 0 12px;color:var(--sun)}
+.band2 p,.band2 li{font-size:15px;opacity:.92}
+.band2 ul{padding-left:1.2em;margin:0}
+footer{background:var(--dk);color:#c8b0a4;font-size:13px;border-top:1px solid #3a2a25}
+footer .w{padding-block:20px}
+@media(max-width:760px){.hero .w{grid-template-columns:minmax(0,1fr)}.hero svg{max-height:240px}.row>span{width:100%}.tools{position:static}}
+@media(prefers-reduced-motion:no-preference){.c{transition:transform .15s}.c:hover{transform:translateY(-3px)}}
+</style>
+</head>
+<body>
+<nav><div class="w"><b>AI<span>ゲーム</span>まとめ</b><a href="#list">作品一覧</a><a href="#rules">掲載基準</a><a href="#submit">作品を投稿</a></div></nav>
+
+<header class="hero"><div class="w">
+<div>
+<h1>AIで作られたゲームを、<br>日本語で紹介します</h1>
+<p>Claude、Cursor、ChatGPTなどのAIを使って作られたゲームを、海外・国内から集めて毎週紹介。ほとんどがブラウザですぐ無料で遊べます。</p>
+<div class="stats"><div><strong id="n1">0</strong>掲載作品</div><div><strong>週1</strong>更新</div><div><strong id="n2">0</strong>ジャンル</div></div>
+</div>
+<svg viewBox="0 0 400 320" role="img" aria-label="携帯ゲーム機の画面にドット絵のキャラクターと星が映っているイラスト">
+<ellipse cx="205" cy="298" rx="150" ry="14" fill="#000" opacity=".18"/>
+<rect x="60" y="30" width="290" height="260" rx="34" fill="#1d1410"/>
+<rect x="52" y="22" width="290" height="260" rx="34" fill="#fff8f0"/>
+<rect x="52" y="22" width="290" height="22" rx="11" fill="#fff" opacity=".7"/>
+<rect x="78" y="46" width="238" height="140" rx="12" fill="#1d1410"/>
+<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2a6b"/><stop offset="1" stop-color="#ff7a59"/></linearGradient></defs>
+<rect x="88" y="56" width="218" height="120" rx="6" fill="url(#sky)"/>
+<circle cx="268" cy="86" r="16" fill="#ffd23f"/>
+<path d="M88 150 Q140 128 196 148 T306 140 V176 H88Z" fill="#2b1b45" opacity=".8"/>
+<rect x="88" y="160" width="218" height="16" fill="#1d1410"/>
+<g fill="#ffd23f"><rect x="120" y="70" width="4" height="4"/><rect x="150" y="96" width="4" height="4"/><rect x="220" y="66" width="4" height="4"/><rect x="290" y="120" width="4" height="4"/></g>
+<g transform="translate(140 128)">
+<rect x="0" y="8" width="32" height="24" fill="#ff5a36"/><rect x="4" y="0" width="24" height="12" fill="#ff5a36"/>
+<rect x="8" y="12" width="6" height="6" fill="#fff"/><rect x="20" y="12" width="6" height="6" fill="#fff"/>
+<rect x="10" y="14" width="3" height="3" fill="#1d1410"/><rect x="22" y="14" width="3" height="3" fill="#1d1410"/>
+<rect x="4" y="32" width="8" height="4" fill="#1d1410"/><rect x="20" y="32" width="8" height="4" fill="#1d1410"/>
+</g>
+<g transform="translate(212 104)">
+<path d="M16 0 L20 12 L32 16 L20 20 L16 32 L12 20 L0 16 L12 12Z" fill="#fff"/>
+<text x="16" y="52" text-anchor="middle" font-size="13" font-weight="700" fill="#fff" font-family="M PLUS 1p,sans-serif">AI</text>
+</g>
+<g transform="translate(110 220)">
+<rect x="18" y="0" width="18" height="54" rx="4" fill="#1d1410"/><rect x="0" y="18" width="54" height="18" rx="4" fill="#1d1410"/>
+</g>
+<circle cx="268" cy="250" r="17" fill="#ff5a36"/><circle cx="268" cy="246" r="17" fill="#ff7a59"/>
+<circle cx="306" cy="222" r="17" fill="#ff5a36"/><circle cx="306" cy="218" r="17" fill="#ff7a59"/>
+<rect x="178" y="262" width="30" height="8" rx="4" fill="#c8b0a4"/>
+</svg>
+</div></header>
+
+<section class="tools" aria-label="絞り込み"><div class="w">
+<div class="row"><input type="search" id="q" placeholder="作品名・キーワードで探す" aria-label="作品を検索"></div>
+<div class="row" id="gen"><span>ジャンル</span></div>
+<div class="row" id="ai"><span>AIの使い方</span></div>
+</div></section>
+
+<main id="list"><div class="w">
+<p class="count" id="cnt"></p>
+<div class="grid" id="g"></div>
+<p class="note">試作版です。紹介文は下書きで、各作品はまだ実際に遊んで確認していません。作品の権利は各作者にあります。</p>
+</div></main>
+
+<section class="band2"><div class="w">
+<div id="rules"><h2>掲載基準</h2><ul>
+<li>作者本人がAIを使って作ったと公表している</li>
+<li>無料で遊べる、または無料の体験版がある</li>
+<li>リンク先で実際に遊べることを確認済み</li>
+<li>全年齢で楽しめる内容</li></ul></div>
+<div><h2>AIの使い方タグ</h2><ul>
+<li><b>AIコード</b>：プログラムの大部分をAIが書いた</li>
+<li><b>AI画像・音楽</b>：絵や音楽をAIで作った</li>
+<li><b>AIが動くゲーム</b>：遊んでいる最中にAIが会話や展開を作る</li></ul></div>
+<div id="submit"><h2>作品を投稿</h2><p>AIで作ったゲームを公開している方は、作品名・URL・使ったAIツールを教えてください。毎週の更新で紹介を検討します。（投稿フォームは公開時に用意します）</p></div>
+</div></section>
+<footer><div class="w">AIゲームまとめ（試作）・ 紹介作品の出典：作者ページ、awesome-ai-built-games ほか</div></footer>
+
+<script>
+{
+let G=[];
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ais=["AIコード","AI画像・音楽","AIが動くゲーム"];
+let st={q:"",g:"",a:""};
+try{Object.assign(st,JSON.parse(localStorage.getItem("aigm")||"{}"))}catch(e){}
+const chips=(id,list,key)=>{
+ $(id).insertAdjacentHTML("beforeend",["すべて",...list].map(v=>`<button class="chip" data-k="${key}" data-v="${v==="すべて"?"":esc(v)}">${esc(v)}</button>`).join(""));
+};
+const pic=(c,i)=>`<svg viewBox="0 0 300 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="300" height="120" fill="${c}"/><circle cx="${230+(i*37)%50}" cy="${30+(i*13)%30}" r="46" fill="#fff" opacity=".18"/><path d="M0 ${90-(i*7)%20} Q80 ${60+(i*11)%30} 160 ${88-(i*5)%20} T300 ${80} V120 H0Z" fill="#000" opacity=".16"/><g fill="#fff" opacity=".55">${[0,1,2,3].map(k=>`<rect x="${30+k*48+(i*9)%20}" y="${24+((i+k)*17)%40}" width="6" height="6"/>`).join("")}</g></svg>`;
+const draw=()=>{
+ const q=st.q.trim().toLowerCase();
+ const r=G.map((g,i)=>[g,i]).filter(([g])=>(!st.g||g[2]===st.g)&&(!st.a||g[4].includes(st.a))&&(!q||g.flat().join(" ").toLowerCase().includes(q)));
+ $("cnt").textContent=`${r.length}作品を表示中`;
+ $("g").innerHTML=r.length?r.map(([g,i])=>`<article class="c"><div class="th">${pic(g[7],i)}<em>${esc(g[2])}</em></div><div class="bd"><h3>${esc(g[0])}</h3><p class="ja">${esc(g[1])}</p><p>${esc(g[3])}</p><div class="tags">${g[4].map(t=>`<span class="ai">${esc(t)}</span>`).join("")}<span>${esc(g[5])}</span></div><a class="play" href="${esc(g[6])}" target="_blank" rel="noopener">遊んでみる</a></div></article>`).join(""):`<div class="empty">条件に合う作品がありません。</div>`;
+ document.querySelectorAll(".chip").forEach(b=>b.setAttribute("aria-pressed",String(st[b.dataset.k]===b.dataset.v)));
+ try{localStorage.setItem("aigm",JSON.stringify(st))}catch(e){}
+};
+document.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;st[b.dataset.k]=b.dataset.v;draw()});
+$("q").value=st.q;
+$("q").addEventListener("input",e=>{st.q=e.target.value;draw()});
+const init=()=>{const genres=[...new Set(G.map(g=>g[2]))];$("n1").textContent=G.length;$("n2").textContent=genres.length;chips("gen",genres,"g");chips("ai",ais,"a");draw()};
+fetch("games.json").then(r=>r.json()).then(d=>{G=d.map(o=>[o.title,o.catch,o.genre,o.description,o.ai,o.tools,o.url,o.color]);init()}).catch(()=>{$("cnt").textContent="作品データを読み込めませんでした。"});
+}
+</script>
+</body>
+</html>
