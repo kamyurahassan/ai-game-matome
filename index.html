@@ -164,5 +164,6 @@ const init=()=>{const genres=[...new Set(G.map(g=>g[2]))];$("n1").textContent=G.
 fetch("games.json").then(r=>r.json()).then(d=>{G=d.map(o=>[o.title,o.catch,o.genre,o.description,o.ai,o.tools,o.url,o.color]);init()}).catch(()=>{$("cnt").textContent="作品データを読み込めませんでした。"});
 }
 </script>
+<script data-goatcounter="https://ai-game-matome.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
